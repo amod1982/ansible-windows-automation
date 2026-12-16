@@ -1,6 +1,6 @@
 ---
-- name: Copy and install 7-Zip on DC1
-  hosts: dc1
+- name: Copy and install 7-Zip on Windows servers
+  hosts: windows
   gather_facts: false
 
   tasks:
@@ -9,9 +9,9 @@
         path: C:\Temp
         state: directory
 
-    - name: Download 7-Zip from Ubuntu
-      ansible.windows.win_get_url:
-        url: http://192.168.29.11:8000/7z-x64.exe
+    - name: Copy 7-Zip installer from AWX Project
+      ansible.windows.win_copy:
+        src: 7z-x64.exe
         dest: C:\Temp\7z-x64.exe
 
     - name: Install 7-Zip silently
@@ -20,3 +20,13 @@
         arguments: /S
         state: present
         creates_path: C:\Program Files\7-Zip\7z.exe
+
+    - name: Verify installation
+      ansible.windows.win_stat:
+        path: C:\Program Files\7-Zip\7z.exe
+      register: sevenzip_check
+
+    - name: Display installation status
+      ansible.builtin.debug:
+        msg: "7-Zip installation successful"
+      when: sevenzip_check.stat.exists
