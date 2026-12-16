@@ -1,0 +1,22 @@
+---
+- name: Copy and install 7-Zip on DC1
+  hosts: dc1
+  gather_facts: false
+
+  tasks:
+    - name: Create installation directory
+      ansible.windows.win_file:
+        path: C:\Temp
+        state: directory
+
+    - name: Download 7-Zip from Ubuntu
+      ansible.windows.win_get_url:
+        url: http://192.168.29.11:8000/7z-x64.exe
+        dest: C:\Temp\7z-x64.exe
+
+    - name: Install 7-Zip silently
+      ansible.windows.win_package:
+        path: C:\Temp\7z-x64.exe
+        arguments: /S
+        state: present
+        creates_path: C:\Program Files\7-Zip\7z.exe
